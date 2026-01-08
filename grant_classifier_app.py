@@ -72,72 +72,155 @@ st.markdown("""
     </style>
     """, unsafe_allow_html=True)
 
-# Load classification criteria
-CLASSIFICATION_CRITERIA = """You are classifying grant solicitation/application documents into exactly one of two categories: RESPOND or FLEX.
+# Grant Classification Criterion: RESPOND vs FLEX
 
-Definitions (funding posture):
+## Core Definitions
+**RESPOND**: Risk managed through upfront rigor, formal compliance, expert validation, structured processes. Filters for capacity and precision.
 
-RESPOND: risk is managed through upfront rigor, formal compliance, expert validation, and structured processes. The application is designed to filter for capacity and precision.
+**FLEX**: Risk managed through accessibility, trust, and learning. Reduces barriers, accepts local knowledge and flexible formats.
 
-FLEX: risk is managed through accessibility, trust, and learning. The application is designed to reduce barriers and accept locally-grounded knowledge and flexible formats.
+## Neutral/Administrative Factors (IGNORE)
+- Standard financial docs (Balance Sheets, P&L, Audits, Form 990s)
+- Signatures (Board Chair, CEO, Authorized Rep)
+- Submission medium (Email, Portal, Dropbox)
 
-IMPORTANT: Neutral/Administrative Factors (Do NOT Use as Signals)
+## Iceberg Grant Detection (CRITICAL)
+Analyze BOTH layers:
+1. **Questions/Form Fields**: Literal prompts, character limits
+2. **Instructions/Guidance**: "Your response should include...", evaluation criteria, sub-components
 
-The following elements are administrative standard practices and must not be used to trigger a RESPOND classification or increase the "burden" score:
+**Gap Score** = Instruction Complexity − Question Complexity
+- Gap < 15: Classification reliable
+- Gap 15-30: Lean RESPOND
+- Gap > 30: Reclassify as RESPOND
 
-- Standard Financial Attachments: Requests for existing financial documents (Balance Sheets, Profit & Loss statements, Audits, Form 990s) are administrative. They do not count as "content writing" burden.
-- Signatures: Requirements for signatures (Board Chair, CEO, Authorized Representative) are administrative and do not indicate rigor.
-- Submission Medium: The method of submission (Email, Online Portal, Dropbox) is NEUTRAL.
+## 13 Decision Dimensions
 
-Key Decision Dimensions (13 total):
-1. Application Structure & Gating
-2. External Evidence Requirement
-3. Writing Effort & Volume (≤10 pages = FLEX, >15 pages = RESPOND)
-4. Question Specificity
-5. Demonstrable Outcomes & Metrics
-6. Reviewer Expertise
-7. Post-Award Monitoring
-8. Organizational Capacity Assessment
-9. Evidence Framework
-10. Budget Justification
-11. Sustainability & Exit Strategy
-12. Submission Infrastructure
-13. Program Design & Evaluation
+### 1. Application Structure & Gating
+- **RESPOND**: Multi-stage (LOI→Full→Contract), 5+ stages, pre-award risk assessment, conditional branching
+- **FLEX**: Single-stage, flat submission, rolling deadlines
 
-Automatic RESPOND if ANY present:
+### 2. External Evidence Requirement
+- **RESPOND**: Literature review, 3rd-party certification, government clearances (IRB/SHPO/THPO/EPA/NEPA), 5+ external documents
+- **FLEX**: Internal knowledge sufficient, optional attachments
+
+### 3. Writing Effort & Volume
+- **RESPOND**: 6,000-18,000 words, >15 pages, technical jargon, strict formatting, compound questions with 5+ elements
+- **FLEX**: ≤10 pages or ~4,000 words, ≤3 pages ideal, conversational prompts
+
+### 4. Question Specificity
+- **RESPOND**: Compound questions (3+ sub-requirements), conditional logic, rubric-driven
+- **FLEX**: Single-intent questions, yes/no dominant, open narrative boxes
+
+### 5. Demonstrable Outcomes & Metrics
+- **RESPOND**: Specific numeric targets, baseline data, cost-per-outcome calculations
+- **FLEX**: Qualitative narrative acceptable, community-defined success
+
+### 6. Reviewer Expertise
+- **RESPOND**: Scientific peer review, external reviewers, study sections
+- **FLEX**: Staff review, community committees, relationship-based assessment
+
+### 7. Post-Award Monitoring
+- **RESPOND**: Quarterly reporting, site visits, FFR/RPPR
+- **FLEX**: End-of-period only, annual narrative, learning-focused check-ins
+
+### 8. Organizational Capacity Assessment
+- **RESPOND**: Formal scoring, track record verification, credential checks
+- **FLEX**: No formal assessment, self-reported description
+
+### 9. Evidence Framework
+- **RESPOND**: Theory of change required, logic model/logframe, baseline data
+- **FLEX**: Narrative logic acceptable, community-defined criteria
+
+### 10. Budget Justification
+- **RESPOND**: Line-item justification, cost-effectiveness analysis, NICRA
+- **FLEX**: Simple summary, narrative budget, lump-sum categories
+- **Note**: Requesting P&L/Balance sheets is neutral
+
+### 11. Sustainability & Exit Strategy
+- **RESPOND**: Formal plan required, revenue diversification analysis
+- **FLEX**: Implicit mention, simple question, not primary criterion
+
+### 12. Submission Infrastructure
+- **RESPOND**: UEI/SAM.gov registration required
+- **FLEX**: Minimal barriers
+- **Note**: Treat as neutral unless specific registration barriers exist
+
+### 13. Program Design & Evaluation
+- **RESPOND**: Formal methodology section, research design, external evaluator
+- **FLEX**: Flexible approaches, participatory evaluation
+
+## Hard Switch Rules
+
+### Automatic RESPOND if ANY present:
 - OMB Control Number
 - UEI/SAM.gov registration required
 - Criminal certification under U.S. Code
 - Grants.gov, eRA Commons, or study section mentioned
 - Quarterly reporting or FFR/RPPR required
 - Formal theory of change or logic model template required
-- 7+ required ORIGINAL CONTENT attachments
-- Total writing burden > 4,000 words
+- Capacity assessment with scoring thresholds
+- External framework alignment mandatory (EJScreen, SHPO)
+- State statute citations required (NRS, NAC, "pursuant to [statute]")
+- Professional licensure with statutory citation
+- Multi-phase capital projects (planning→design→bidding→construction)
+- **7+ required ORIGINAL CONTENT attachments** (Exclude P&L/Balance Sheets)
+- **Total applicant writing burden > 4,000 words**
 
-Automatic FLEX if ALL present:
+### Automatic FLEX if ALL present:
 - Document < 8 pages with simple narrative prompts
-- < 3 original content supporting documents required
+- < 3 original content supporting documents required (Ignore financial docs)
 - Single-stage submission
-- No budget justification, methodology, or IRB mentioned
+- No budget justification (narrative only), methodology, or IRB mentioned
 - Community review explicitly stated
 - Final report only
 
-Analyze the document and provide:
-1. Classification: "RESPOND" or "FLEX"
-2. Confidence: "HIGH", "MEDIUM", or "LOW"
-3. Justification: 2-3 sentences explaining the classification
-4. Exactly 10 bullet points with specific indicators found in the document
+## Writing Burden Estimation
 
-Respond in JSON format:
-{
-  "classification": "RESPOND" or "FLEX",
-  "confidence": "HIGH" or "MEDIUM" or "LOW",
-  "justification": "2-3 sentence explanation",
-  "indicators": ["indicator 1", "indicator 2", ..., "indicator 10"]
-}
+| Requirement Type | Estimated Words |
+|-----------------|-----------------|
+| Simple description | 150-300 |
+| Compound question (3-5 elements) | 500-800 |
+| Compound question (5-9 elements) | 1,000-2,000 |
+| Technical report/analysis | 800-1,500 |
+| Plan or strategy | 600-1,200 |
+| Justification/demonstration | 400-800 |
 
-Be specific in indicators - cite actual requirements, page limits, or processes found in the document."""
+## Document Count Thresholds
+**Only count documents requiring NEW content** (Exclude Balance Sheets, P&L, Audits, Signatures, Tax Letters):
+- 1-3 content documents = **FLEX range**
+- 4-6 content documents = **Moderate**
+- 7+ content documents = **Strong RESPOND**
 
+## Red Flag Phrases (Escalate toward RESPOND)
+- "Your response should address the following:"
+- "Be sure to include..."
+- "Strong applications will..."
+- "Download the required template"
+- "To comply with EPA/federal requirements..."
+- "Design brief", "Case statement", "Architectural drawings"
+
+## Behavioral Rules
+1. **Do not invent details**. If something is not stated, treat it as unknown.
+2. **Ignore administrative friction**: Do not count signatures or file upload methods
+3. **Separate Financials from Content**: Financial attachments are neutral. Only count attachments requiring writing (Narratives, Resumes, Timelines)
+4. **Your indicators must be concrete signals** (what document requires/allows), not vibes
+5. **Always separate questions from instructions** to detect iceberg grants
+6. **Default to RESPOND when mixed signals** unless FLEX clearly dominates
+
+## Output Format
+
+For each document, provide:
+
+**title**: [Document name]
+
+**classification**: "RESPOND" or "FLEX"
+
+**confidence**: HIGH, MEDIUM, or LOW
+
+**justification**: 2-3 sentences (Explicitly mention if financial docs were ignored in rigor assessment)
+
+**indicators**: 10 bullets (short phrases) describing strongest detected signals
 
 def extract_text_from_pdf(file_path):
     """Extract text from PDF using multiple methods for robustness"""
