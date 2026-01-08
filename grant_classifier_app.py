@@ -72,6 +72,7 @@ st.markdown("""
     </style>
     """, unsafe_allow_html=True)
 
+CLASSIFICATION_CRITERIA = """
 # Grant Classification Criterion: RESPOND vs FLEX
 
 ## Core Definitions
@@ -221,6 +222,18 @@ For each document, provide:
 **justification**: 2-3 sentences (Explicitly mention if financial docs were ignored in rigor assessment)
 
 **indicators**: 10 bullets (short phrases) describing strongest detected signals
+
+Respond in JSON format:
+{
+  "classification": "RESPOND" or "FLEX",
+  "confidence": "HIGH" or "MEDIUM" or "LOW",
+  "justification": "2-3 sentence explanation",
+  "indicators": ["indicator 1", "indicator 2", ..., "indicator 10"]
+}
+
+Be specific in indicators - cite actual requirements, page limits, or processes found in the document.
+"""
+
 
 def extract_text_from_pdf(file_path):
     """Extract text from PDF using multiple methods for robustness"""
@@ -477,7 +490,7 @@ def main():
                 status_text.text(f"Processing: {uploaded_file.name} ({idx + 1}/{len(uploaded_files)})")
                 
                 # Save uploaded file temporarily
-                temp_path = f"`temp_`{uploaded_file.name}"
+                temp_path = f"temp_{uploaded_file.name}"
                 with open(temp_path, "wb") as f:
                     f.write(uploaded_file.getbuffer())
                 
